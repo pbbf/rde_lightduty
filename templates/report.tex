@@ -1,0 +1,182 @@
+\documentclass[a4paper, 12pt]{article}
+\usepackage[utf8]{inputenc} %Pacote para acentuação
+\usepackage[portuguese,brazilian]{babel}
+\usepackage[margin=1.5cm]{geometry} % Ajusta as margens do documento
+\usepackage[T1]{fontenc} %Ajusta o texto que vem de outras fontes
+\usepackage{amsmath,amsthm,amsfonts,amssymb,dsfont,mathtools,blindtext} %pacotes matemáticos
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption} %Para legendar as tabelas
+\usepackage{subcaption} %Para colocar tabelas lado a lado
+\usepackage{geometry} 
+\usepackage{xcolor} 
+%\usepackage{subfig}
+
+\title{Relatório de verificação de ensaios ETR - NBR 17011}
+\author{Sistema automatizado}
+
+\begin{document}
+
+\maketitle
+
+\section{Informações gerais do teste ETR}
+
+\subsection{Dados do veículo}
+\textbf{Marca/Modelo/Versão do veículo:} \verb|{{mmv}}| \\
+\textbf{Massa em ordem de marcha (kg):} {{mom}} \\
+\textbf{Tipo de veículo leve (ICE / HEV / PHEV):} {{tipo_carro}} \\
+\textbf{Massa de ensaio (kg):} {{massa_ensaio}} \\
+\textbf{Potência nominal do motor (kW):} {{power_nominal}}
+
+\subsection{Informações do teste}
+\textbf{Data de realização:} {{data_ensaio}} \\
+\textbf{Realizado por:} {{realizado_por}} \\
+\textbf{Combustível do ensaio:} {{fuel}} \\
+\textbf{Tipo de ensaio:} {{tipo_ensaio}} \\
+\textbf{Relatórios de ensaios de referência:} \verb|{{num_rel_ref}}|
+
+\section{Resultados do teste}
+
+\subsection{Condições climáticas no ensaio}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Elemento & Mínimo & Máximo & Status\\
+\hline
+Altitude (m) & {{ "%.2f"|format(alt_min) }} & {{ "%.2f"|format(alt_max) }} & {{status_alt}}\\
+\hline
+Temperatura (°C) & {{ "%.2f"|format(temp_min) }} & {{ "%.2f"|format(temp_max) }} & {{status_temp}}\\
+\hline
+\end{tabular}
+
+\subsection{Condição inicial/final}
+\textbf{Diferença de altitude ponto inicial / final:} {{ "%.2f"|format(dif_alt) }} \\
+\textbf{Status:} {{status_dif_alt}}
+
+\newpage
+
+\subsection{Partida a frio:}
+{%- if time_cold_start == "Não aplicável" -%}
+\textbf{Tempo de partida a frio (s):} {{time_cold_start}} \\
+\textbf{Temperatura do fluído de arrefecimento ao final da partida a frio (ºC):} {{temp_arrefecimento}} \\
+\textbf{Velocidade média de partida a frio (km/h):} {{vm_cold}} \\
+\textbf{Velocidade máxima de partida a frio (km/h):} {{vmax_cold}} \\
+\textbf{Status:} {{status_cold_start}}
+{%- else -%}
+\textbf{Tempo de partida a frio (s):} {{time_cold_start}} \\
+\textbf{Temperatura do fluído de arrefecimento ao final da partida a frio (ºC):} {{ "%.2f"|format(temp_arrefecimento) }} \\
+\textbf{Velocidade média de partida a frio (km/h):} {{ "%.2f"|format(vm_cold) }} \\
+\textbf{Velocidade máxima de partida a frio (km/h):} {{ "%.2f"|format(vmax_cold) }} \\
+\textbf{Status:} {{status_cold_start}}
+{%- endif -%}
+
+\subsection{Composição do percurso}
+\textbf{Distância total (km):} {{ "%.2f"|format(dist_total) }} \\
+\textbf{Distância em percurso urbano (km):} {{ "%.2f"|format(dist_urban) }} \\
+\textbf{Proporção do percurso urbano:} {{ "%.2f"|format(prop_urban) }}\% \\
+\textbf{Velocidade média do percurso urbano (km/h):} {{ "%.2f"|format(vm_urban) }} \\
+\textbf{Número de paradas acima de 10s:} {{num_par_10}} \\
+\textbf{Maior tempo de parada (s):} {{maior_parada}} \\
+\textbf{Tempo total de paradas (s):} {{total_paradas}} \\
+\textbf{Distância em percurso rural (km):} {{ "%.2f"|format(dist_rural) }} \\
+\textbf{Proporção do percurso rural:} {{ "%.2f"|format(prop_rural) }}\% \\
+\textbf{Velocidade média do percurso rural (km/h):} {{ "%.2f"|format(vm_rural) }} \\
+\textbf{Velocidade máxima do percurso rural (km/h):} {{ "%.2f"|format(vmax_rural) }} \\
+\textbf{Tempo total do percurso (s):} {{tempo_total}} \\
+{%- if prop_urb_electric == "Não aplicável" -%}
+\noindent \textbf{Proporção do percurso urbano em modo elétrico:} {{ prop_urb_electric }} \\
+\textbf{Proporção do percurso rural em modo elétrico:} {{ prop_rur_electric }} \\
+{%- else -%}
+\noindent \textbf{Proporção do percurso urbano em modo elétrico:} {{ "%.2f"|format(prop_urb_electric) }}\% \\
+\textbf{Proporção do percurso rural em modo elétrico:} {{ "%.2f"|format(prop_rur_electric) }}\% \\
+{%- endif -%}
+\textbf{Status:} {{status_trip_share}}
+
+\includegraphics[width=0.8\textwidth]{ {{graf_vel}} }
+
+\subsection{Dinâmica do percurso}
+\begin{tabular}{|c|c|c|}
+\hline
+Item & Urbano & Estrada \\
+\hline
+Contagem de acelerações positivas & {{acel_urban}} & {{acel_rural}} \\
+\hline
+v.apos[95] (m²/s³) & {{ "%.2f"|format(vapos_urban) }} & {{ "%.2f"|format(vapos_rural) }} \\
+\hline
+vk (km/h) & {{ "%.2f"|format(vk_urban) }} & {{ "%.2f"|format(vk_rural) }} \\
+\hline
+RPAk (m/s²) & {{ "%.2f"|format(rpa_urban) }} & {{ "%.2f"|format(rpa_rural) }} \\
+\hline
+\end{tabular}
+
+\begin{flushleft}
+\textbf{Status:} {{status_dinamica}}
+\end{flushleft}
+
+\subsection{Ganho de cota positiva acumulada}
+\textbf{Ganho de cota do percurso ETR (m/100km):} {{ "%.2f"|format(ganho_cota) }} \\
+\textbf{Status:} {{status_ganho_cota}}
+
+\subsection{Janela móvel de cálculo de médias}
+\textbf{Massa de CO2 de referência - fases 2 e 3 (g):} {{ "%.2f"|format(massa_CO2_ref) }} \\
+\textbf{Número total de janelas:} {{num_total_maws}} \\
+\textbf{Número de janelas urbanas:} {{num_urban_maws}} \\
+\textbf{Proporção de janelas urbanas aprovadas:} {{ "%.2f"|format(porc_urban_maws_ok) }}\% \\
+\textbf{Número de janelas rurais:} {{num_rural_maws}} \\
+\textbf{Proporção de janelas rurais aprovadas:} {{ "%.2f"|format(porc_rural_maws_ok) }}\% \\
+\textbf{Status:} {{status_maws}}
+
+\includegraphics[width=0.8\textwidth]{ {{nome_graf}} }
+
+\subsection{Resultado das emissões ETR}
+\textbf{$RF_k$ do pecurso:} {{ "%.2f"|format(rfk) }} \\
+
+\begin{table}[!ht]
+\begin{minipage}{.4\textwidth}
+\centering
+\begin{tabular}{|c|c|}
+\hline
+Gás & Emissão total\\
+\hline
+CO2 (g) & {{ "%.4f"|format(m_CO2) }}\\
+\hline
+CO (mg) & {{ "%.4f"|format(m_CO) }}\\
+\hline
+THC (mg) & {{ "%.4f"|format(m_THC) }}\\
+\hline
+CH4 (mg) & {{ "%.4f"|format(m_CH4) }}\\
+\hline
+NOx (mg) & {{ "%.4f"|format(m_NOX) }}\\
+\hline
+\end{tabular}
+\captionof{table}{Emissão total}
+\end{minipage}%
+\begin{minipage}{.5\textwidth}
+\centering
+\begin{tabular}{|c|c|}
+\hline
+Gás & Emissão específica\\
+\hline
+CO2 (g/km) & {{ "%.4f"|format(e_CO2) }}\\
+\hline
+CO (mg/km) & {{ "%.4f"|format(e_CO) }}\\
+\hline
+THC (mg/km) & {{ "%.4f"|format(e_THC) }}\\
+\hline
+CH4 (mg/km) & {{ "%.4f"|format(e_CH4) }}\\
+\hline
+NMOG (mg/km) & {{ "%.4f"|format(e_NMOG) }}\\
+\hline
+NOX (mg/km) & {{ "%.4f"|format(e_NOX) }}\\
+\hline
+NMOG + NOX (mg/km) & {{ "%.4f"|format(nomg_nox) }}\\
+\hline
+\end{tabular}
+\captionof{table}{Emissão específica}
+\end{minipage}
+\end{table}
+
+\subsection{Consumo e Autonomia ETR}
+\textbf{Consumo de combustível (l/100km):} {{ "%.4f"|format(consumo) }} \\
+\textbf{Autonomia (km/l):} {{ "%.4f"|format(autonomia) }}
+
+\end{document}

@@ -1,0 +1,25 @@
+mmv: I/FAKE/CAR
+mom: 1502
+tipo_carro: ICE
+power_nominal: 150
+cilindrada: 1998
+massa de ensaio: 2005
+fuel: E22
+porc_etanol:
+porc_gasolina: 
+tipo_ensaio: FRIO
+dia_teste: 27/01/2025
+realizado_por: AVL
+num_report_ref: teste
+massa_CO2_f2: 925.41
+massa_CO2_f3: 779.095
+dist_f2: 6.198
+dist_f3: 5.7915
+thc_ref: 4.5
+nmog_ref: 4.1
+# Opcionalmente aos dados "massa_CO2_f2" e "massa_CO2_f3", inserir os valores abaixo:
+# em_CO2_f2 e em_CO2_f3 são as emissões em g/km de CO2 no ensaio de referência, das fases 2 e 3 respectivamente
+# É a soma das massas de CO2 das fases 2 e 3 do ensaio de referência
+em_CO2_f2: 
+em_CO2_f3: 
+massa_CO2_f2f3: 

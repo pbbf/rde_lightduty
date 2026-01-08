@@ -1,0 +1,39 @@
+# Arquivo para inserir dados adcionais do carro e do ensaio de RDE
+# Copiar esse arquivo e inserir os dados abaixo para cada um dos testes que for verificar
+# Este arquivo entra na opção "--extra" ou "-e" da linha de comando
+# Atenção, o separador de decimais é "."
+# ----------------------------------------------------------------------------------------
+# ******************************** PREENCHER DADOS ABAIXO ********************************
+# ----------------------------------------------------------------------------------------
+# Dados para relatório final
+mmv: 
+mom: 
+tipo_carro: 
+power_nominal: 
+cilindrada: 
+massa de ensaio: 
+# Especificar E22, E100, B7, E0, E100 e E61 => Para E100 e E61 especificar abaixo a porcentagem de Etanol e/ou gasolina na mistura
+fuel: 
+porc_etanol:
+porc_gasolina: 
+# Tipo de ensaio: Quente ou frio
+tipo_ensaio: 
+dia_teste: 
+realizado_por: 
+# Dados para cálculos de MAW's e RFk massa_CO2_f2 e massa_CO2_f3 é a massa de CO2 das fases 2 e 3 do ensaio de referência, em gramas
+# massa_CO2_f2 e massa_CO2_f3 é a massa de CO2 das fases 2 e 3 do ensaio de referência, em gramas
+# dist_f2 e dist_f3 é a distância percorrida em km, no ensaio de referência, nas fases 2 (~ 6,211km) e 3 (~ 5,779 km)
+num_report_ref: 
+massa_CO2_f2: 
+massa_CO2_f3: 
+dist_f2: 
+dist_f3: 
+# Dados para cálculo de NMOG (Valores de emissões de THC e NMOG dos ensaios de referência)
+thc_ref: 
+nmog_ref: 
+# Opcionalmente aos dados "massa_CO2_f2" e "massa_CO2_f3", inserir os valores abaixo:
+# em_CO2_f2 e em_CO2_f3 são as emissões em g/km de CO2 no ensaio de referência, das fases 2 e 3 respectivamente
+# É a soma das massas de CO2 das fases 2 e 3 do ensaio de referência
+em_CO2_f2: 
+em_CO2_f3: 
+massa_CO2_f2f3: 

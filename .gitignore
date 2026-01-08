@@ -1,0 +1,32 @@
+# .gitignore
+
+# Arquivos compilados do Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Ambiente Virtual
+.venv/
+
+# Dados
+data/processed/*
+data/raw/*
+*.parquet
+
+# Relatórios gerados
+reports/*
+project_rde.log
+
+# Arquivos temporários do LaTeX
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Configurações de IDE
+.vscode/
+
+# Outros
+rde.sh

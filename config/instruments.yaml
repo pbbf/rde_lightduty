@@ -1,0 +1,141 @@
+# Inserir nesse arquivo as configurações de novos equipamentos
+# Manter as mesmas chaves que já estão presentes nas configuações abaixo
+# O campo "unit_conversion" só suporta as operações "multiplicar", "dividir" e "data"
+# -----------------------------------------------
+# Configurações para o PEMS da Horiba
+# -----------------------------------------------
+HORIBA:
+  # Linhas que fazem parte do rótulo das colunas
+  headers: [0,1,2]
+  # O separador de colunas no arquivo CSV
+  separator: ","
+  # Mapeamento de Colunas: Chave é o nome no arquivo BRUTO (após achatamento), Valor é o nosso nome PADRÃO INTERNO
+  column_map:
+    'Unnamed: 1_level_0_[s]_Relative_time': tempo_s
+    GPSAltitude_[m]_GPS_Altitude: GPS_Altitude_m
+    GPSLatitude_[deg]_GPS_Latitude: GPS_Latitude_deg
+    GPSLongitude_[deg]_GPS_Longitude: GPS_Longitude_deg
+    GPSSpeed_[km/h]_GPS_VehicleSpeed: GPS_VehicleSpeed_kmh
+    AmbientTemp_[degC]_WS_AmbientTemp: temp_ambiente_degC
+    Tailpipe_CO_Conc_[vol%]_GA_COConc: Conc_CO_ppm  
+    Tailpipe_CO2_Conc_[vol%]_GA_CO2Conc: Conc_CO2_ppm
+    Tailpipe_NOx_Conc_[ppm]_GA_NOxConc: Conc_NOx_ppm
+    Tailpipe_THC_Conc_[ppmC]_GA_THCConc: Conc_THC_ppmC
+    Tailpipe_CH4_Conc_[ppmC]_GA_CH4Conc: Conc_CH4_ppmC
+    OBD_Ch7_[degC]_OBD_EngineCoolantTemp: EngineCoolantTemp_degC
+    OBD_Ch1_[rpm]_OBD_EngineSpeed: EngineSpeed_rpm
+    OBD_Ch2_[km/h]_OBD_VehicleSpeed: VehicleSpeed_kmh
+    ExhaustVolumeFlowRate_[g/s]_ExhaustFlow_MASS_1: ExhaustFlow_kgs
+  # Fator de conversão de unidades - indicar a operação ('multiplicar', 'dividir') e o fator ou a operação 'data' com a string no formato que está no Data Frame
+  unit_conversion:
+    Conc_CO_ppm:
+    - multiplicar
+    - 10000
+    Conc_CO2_ppm:
+    - multiplicar
+    - 10000
+    ExhaustFlow_kgs:
+    - dividir
+    - 1000
+# ---------------------------------------------------------------
+# Configurações para o PEMS da AVL com velocidade do OBD em mi/h
+# ---------------------------------------------------------------
+AVL:
+  # Linhas que fazem parte do rótulo das colunas
+  headers: [0,1]
+  # O separador de colunas no arquivo CSV
+  separator: ","
+  # Mapeamento de Colunas: Chave é o nome no arquivo BRUTO (após achatamento), Valor é o nosso nome PADRÃO INTERNO
+  column_map:
+    Time_s: tempo_s
+    GPS Altitude_m: GPS_Altitude_m
+    GPS Latitude_deg: GPS_Latitude_deg
+    GPS Longitude_deg: GPS_Longitude_deg
+    Velocity GPS_km/h : GPS_VehicleSpeed_kmh
+    Ambient Temperature_degC: temp_ambiente_degC
+    y_CO_PPM: Conc_CO_ppm  
+    y_CO2_PPM: Conc_CO2_ppm
+    y_NOx_PPM: Conc_NOx_ppm
+    y_THC_PPM: Conc_THC_ppmC
+    y_CH4_PPM: Conc_CH4_ppmC
+    Coolant Temperature_degC: EngineCoolantTemp_degC
+    Engine Speed_rpm: EngineSpeed_rpm
+    Velocity ECU_mi/h: VehicleSpeed_kmh
+    Exhaust Mass Flow_kg/h: ExhaustFlow_kgs
+  # Fator de conversão de unidades - indicar a operação ('multiplicar', 'dividir') e o fator ou a operação 'data' com a string no formato que está no Data Frame
+  unit_conversion:
+    VehicleSpeed_kmh:
+    - multiplicar
+    - 1.609344
+    ExhaustFlow_kgs:
+    - dividir
+    - 3600
+# ---------------------------------------------------------------
+# Configurações para o PEMS da AVL com velocidade do OBD em km/h
+# ---------------------------------------------------------------
+AVL2:
+  # Linhas que fazem parte do rótulo das colunas
+  headers: [0,1]
+  # O separador de colunas no arquivo CSV
+  separator: ","
+  # Mapeamento de Colunas: Chave é o nome no arquivo BRUTO (após achatamento), Valor é o nosso nome PADRÃO INTERNO
+  column_map:
+    Time_s: tempo_s
+    GPS Altitude_m: GPS_Altitude_m
+    GPS Latitude_deg: GPS_Latitude_deg
+    GPS Longitude_deg: GPS_Longitude_deg
+    Velocity GPS_km/h : GPS_VehicleSpeed_kmh
+    Ambient Temperature_degC: temp_ambiente_degC
+    y_CO_PPM: Conc_CO_ppm  
+    y_CO2_PPM: Conc_CO2_ppm
+    y_NOx_PPM: Conc_NOx_ppm
+    y_THC_PPM: Conc_THC_ppmC
+    y_CH4_PPM: Conc_CH4_ppmC
+    Coolant Temperature_degC: EngineCoolantTemp_degC
+    Engine Speed_rpm: EngineSpeed_rpm
+    Velocity ECU_km/h: VehicleSpeed_kmh
+    Exhaust Mass Flow_kg/h: ExhaustFlow_kgs
+  # Fator de conversão de unidades - indicar a operação ('multiplicar', 'dividir') e o fator ou a operação 'data' com a string no formato que está no Data Frame
+  unit_conversion:
+    ExhaustFlow_kgs:
+    - dividir
+    - 3600
+# --------------------------------------------------------------
+# Configurações para o PEMS Sensor - Somente o Arquivo em Excel
+# --------------------------------------------------------------
+SENSOR:
+  # Linhas que fazem parte do rótulo das colunas
+  headers: [0,1,2]
+  # O separador de colunas no arquivo CSV
+  separator: ";"
+  # Mapeamento de Colunas: Chave é o nome no arquivo BRUTO (após achatamento), Valor é o nosso nome PADRÃO INTERNO
+  column_map:
+    TIME_sTIME_hh:mm:ss.xxx: tempo_s
+    gps altitude_igps_alt_m: GPS_Altitude_m
+    gps latitude_igps_lat_deg: GPS_Latitude_deg
+    gps longitude_igps_lon_deg: GPS_Longitude_deg
+    gps ground speed_imgps_ground_speed_km/h: GPS_VehicleSpeed_kmh
+    weather probe temperature_iscb_lat_degc: temp_ambiente_degC
+    wet co_icozw_%: Conc_CO_ppm  
+    wet co2_ico2zw_%: Conc_CO2_ppm
+    wet nox_inoxzw_ppm: Conc_NOx_ppm
+    wet hc_ihczw_ppmc: Conc_THC_ppmC
+    wet ch4_ich4zw_ppmc: Conc_CH4_ppmC
+    engine coolant temperature_imcool_temp_deg c: EngineCoolantTemp_degC
+    engine rpm_ieng_speed_rpm: EngineSpeed_rpm
+    vehicle speed_imveh_speed_km/h: VehicleSpeed_kmh
+    exhaust mass flow rate_icmass_flow_kg/hr: ExhaustFlow_kgs
+  # Fator de conversão de unidades - indicar a operação ('multiplicar', 'dividir') e o fator ou a operação 'data' com a string no formato que está no Data Frame
+  unit_conversion:
+    Conc_CO_ppm:
+    - multiplicar
+    - 10000
+    Conc_CO2_ppm:
+    - multiplicar
+    - 10000
+    ExhaustFlow_kgs:
+    - dividir
+    - 3600
+    tempo_s:
+    - data
+    - ' %H:%M:%S,%f'
