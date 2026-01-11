@@ -18,63 +18,37 @@ def dinamica_rde(df: pd.DataFrame, col_velocidade: str) -> dinamica:
     :param col_velocidade: Nome da coluna no Data Frame contendo as velocidades do percurso, registradas pelo GPS
     :return: Retorna dicionário Python com os dados requisitados no Anexo H calculados.
     """
-    n_acel_urb = 0
-    n_acel_rur = 0
-    dist_urb = 0
-    dist_rur = 0
-    nk_urb = 0
-    nk_rur = 0
-    vk_urb = 0
-    vk_rur = 0
-    vapos_urb = []
-    vapos_rur = []
-    apos95_urb = 0
-    apos95_rur = 0
-    rpa_urb = 0
-    rpa_rur = 0
-    index_coluna_velocidade = df.columns.get_loc(col_velocidade)
-
-    for i in df.index:
-        if i == 0:
-            va = 0
-        else:
-            va = df.iat[i-1, index_coluna_velocidade]
-        if i == (df.shape[0] - 1):
-            vp = 0
-        else:
-            vp = df.iat[i+1, index_coluna_velocidade]
-        vi = df.iat[i, index_coluna_velocidade]
-        di = vi / 3.6
-        ai = (vp - va) / (2 * 3.6)
-        av = (vi * ai) / 3.6
-        if vi <= rules.SPEED_LIMITS['URBAN_MAX']:
-            nk_urb += 1
-            vk_urb += vi
-            dist_urb += di
-            if ai > 0.1:
-                n_acel_urb += 1
-                vapos_urb.append(av)
-            elif ai == 0.1:
-                vapos_urb.append(av)
-        elif vi <= rules.SPEED_LIMITS['RURAL_MAX_ESTENDIDA']: # Aqui temos um problema na revisão da norma, que no item H.3.1.3 manteve a velocidade rural máxima como 110 km/h e não 120 km/h
-            nk_rur += 1
-            vk_rur += vi
-            dist_rur += di
-            if ai > 0.1:
-                n_acel_rur += 1
-                vapos_rur.append(av)
-            elif ai == 0.1:
-                vapos_rur.append(av)
-    else:
-        vk_urb = vk_urb / nk_urb
-        vk_rur = vk_rur / nk_rur
-        apos95_urb = np.percentile(vapos_urb,95)
-        apos95_rur = np.percentile(vapos_rur,95)
-        rpa_urb = np.sum(vapos_urb) / dist_urb
-        rpa_rur = np.sum(vapos_rur) / dist_rur
-        return {'vk urbano': vk_urb, 'vk rural': vk_rur, 'v.apos[95] urbano': apos95_urb,
-                'v.apos[95] rural': apos95_rur, 'aceleração positiva urbana': n_acel_urb,
-                'aceleração positiva rural': n_acel_rur, 'RPA urbano':rpa_urb,  'RPA rural':rpa_rur}
+    
+    vk_urb = (df[df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].sum() /
+              df[df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].count())
+    vk_rur = (df[(df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']) & (df[col_velocidade] <= rules.SPEED_LIMITS['RURAL_MAX_ESTENDIDA'])][col_velocidade].sum() /
+              df[(df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']) & (df[col_velocidade] <= rules.SPEED_LIMITS['RURAL_MAX_ESTENDIDA'])][col_velocidade].count())
+    # Rotaciona os dados de velocidade a fim de calcular a subtração contida na fórmula de aceleração em H.3.1.2
+    # O 'fillna(0.0) insere os zeros, conforme nota desta mesma fórmula
+    vel_anterior = df[col_velocidade].shift(periods=1).fillna(0.0)
+    vel_posterior = df[col_velocidade].shift(periods=-1).fillna(0.0)
+    acel = (vel_posterior - vel_anterior) / (2 * 3.6)
+    # Acelerações abaixo de 0.1 m/s² são descartadas
+    acel_pos = acel.transform(lambda x: np.float64('NaN') if x < 0.1 else x)
+    vapos = (df[col_velocidade] * acel_pos) / 3.6
+    # Series de apoio para auxiliar a classificar as acelerações em rurais ou urbanas
+    selecionar_urbano = df[col_velocidade].transform(lambda x: np.float64('NaN') if x > rules.SPEED_LIMITS['URBAN_MAX'] else 1.0)
+    selecionar_rural = df[col_velocidade].transform(lambda x: np.float64('NaN') if x <= rules.SPEED_LIMITS['URBAN_MAX'] else 1.0)
+    acel_urb = (acel_pos * selecionar_urbano).dropna()
+    n_acel_urb = acel_urb[acel_urb > 0.1].count()
+    acel_rural = (acel_pos * selecionar_rural).dropna()
+    n_acel_rur = acel_rural[acel_rural > 0.1].count()
+    vapos_urbano = (vapos * selecionar_urbano).dropna()
+    vapos_rural = (vapos * selecionar_rural).dropna()
+    apos95_urb = np.percentile(vapos_urbano,95)
+    apos95_rur = np.percentile(vapos_rural,95)
+    rpa_urb = 3.6 * vapos_urbano.sum() / df[df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].sum()
+    rpa_rur = (3.6 * vapos_rural.sum() /
+               df[(df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']) & (df[col_velocidade] <= rules.SPEED_LIMITS['RURAL_MAX_ESTENDIDA'])][col_velocidade].sum())
+    
+    return {'vk urbano': vk_urb, 'vk rural': vk_rur, 'v.apos[95] urbano': apos95_urb,
+            'v.apos[95] rural': apos95_rur, 'aceleração positiva urbana': n_acel_urb,
+            'aceleração positiva rural': n_acel_rur, 'RPA urbano':rpa_urb,  'RPA rural':rpa_rur}
     
 #Tipo padrão do dicionário contendo informações sobre a composição do percuso
 composition = TypedDict('composition',
@@ -94,57 +68,28 @@ def comp_percurso(df: pd.DataFrame, col_velocidade: str) -> composition:
     :return: Retorna dicionário Python com os dados de composição do percurso
     """
 
-    dist_urb = 0
-    dist_rur = 0
-    dist_ext = 0
-    dist_total = 0
-    temp_urb = 0
-    temp_rur = 0
-    temp_ext = 0
-    temp_total = 0
-    temp_parada = 0
-    paradas = []
-    paradas_acima_10 = 0
-    andando = False
-    velocidade_max = 0
-
-    #Laço para verificar composição do percurso
-    for i in df.index:
-        velocidade = df[col_velocidade][i]
-        if velocidade > velocidade_max:
-            velocidade_max = velocidade
-        if velocidade < rules.IDLE_SPEED_THRESHOLD:
-            temp_parada += 1
-            andando = False
-        elif velocidade <= rules.SPEED_LIMITS['URBAN_MAX']:
-            dist_urb += velocidade / 3.6
-            temp_urb += 1
-            if not andando:
-                paradas.append(temp_parada)
-                temp_parada = 0
-                andando = True
-        elif velocidade <= rules.SPEED_LIMITS['RURAL_MAX']:
-            dist_rur += velocidade / 3.6
-            temp_rur += 1
-        else:
-            dist_rur += velocidade / 3.6
-            dist_ext += velocidade / 3.6
-            temp_rur += 1
-            temp_ext += 1
-    else:
-        paradas.append(temp_parada)
-        dist_urb = dist_urb / 1000
-        dist_rur = dist_rur / 1000
-        dist_ext = dist_ext / 1000
-        dist_total = dist_urb + dist_rur
-        temp_urb += np.sum(paradas)
-        temp_total = temp_urb + temp_rur
-        Paradas = pd.Series(paradas)
-        paradas_acima_10 = len(Paradas[Paradas >= 10])
+    dist_urb = (df[(df[col_velocidade] > rules.IDLE_SPEED_THRESHOLD) &
+                   (df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX'])][col_velocidade].sum() / 3600) # 3.6 * 1000
+    dist_rur = df[df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].sum() / 3600
+    temp_total = df[col_velocidade].count()
+    temp_rur = df[df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].count()
+    temp_ext = df[df[col_velocidade] > rules.SPEED_LIMITS['RURAL_MAX']][col_velocidade].count()
+    velocidade_max = df[col_velocidade].max()
+    # Para encontrar as paradas, primeiro transformei todas as velocidades "paradas" em zero
+    # Então realizei a soma acumulada - Todo valor que se repetir, significa que não houve incremento
+    # de velocidade, logo o veículo está parado
+    qtd_acumulado = df[col_velocidade].transform(lambda x: 0.0 if x < rules.IDLE_SPEED_THRESHOLD else x).cumsum().value_counts()
+    paradas = qtd_acumulado[qtd_acumulado > 1] - 1 # Para ser uma parada, o valor tem que se repetir mais de uma vez
+    temp_paradas_total = paradas.sum()
+    max_parada = paradas.max()
+    paradas_acima_10 = paradas[paradas > 10].size
+    # Mais alguns resultados faltantes...
+    dist_total = dist_urb + dist_rur
+    temp_urb = temp_total - temp_rur
 
     return {'distância total': dist_total, 'distância urbano': dist_urb, 'distância rural': dist_rur,
             'tempo total': temp_total, 'tempo urbano': temp_urb, 'tempo rural': temp_rur,
-            'tempo total de paradas': np.sum(paradas), 'tempo de maior parada': np.max(paradas),
+            'tempo total de paradas': temp_paradas_total, 'tempo de maior parada': max_parada,
             'quantidade de paradas acima de 10s': paradas_acima_10, 'velocidade máxima': velocidade_max,
             'porcentagem tempo velocidade acima limite': 100 * (temp_ext / temp_rur)}
 
@@ -304,25 +249,21 @@ def shareEV(df: pd.DataFrame, col_velocidade: str, coluna_status_ice: str=None) 
     :return: Distâncias de uso em modo elétrico e modo combustão do veículo
     """
 
-    dev_urbano = 0
-    dev_estrada = 0
-    dice_urbano = 0
-    dice_estrada = 0
+    dice_urbano = (df[(df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX']) &
+                      (df[coluna_status_ice]) & (df[col_velocidade] > rules.IDLE_SPEED_THRESHOLD)][col_velocidade].sum() / (3.6 * 1000))
+    
+    dice_estrada = df[(df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']) & (df[coluna_status_ice])][col_velocidade].sum() / (3.6 * 1000)
 
-    for i in df[df[col_velocidade] >= rules.IDLE_SPEED_THRESHOLD].index:
-        ice_ligado = df[coluna_status_ice][i]
-        velocidade = df[col_velocidade][i]
-        if not(ice_ligado) and velocidade > rules.SPEED_LIMITS['URBAN_MAX']:
-            dev_estrada += velocidade / 3.6
-        elif not(ice_ligado) and velocidade <= rules.SPEED_LIMITS['URBAN_MAX']:
-            dev_urbano += velocidade / 3.6
-        elif ice_ligado and velocidade > rules.SPEED_LIMITS['URBAN_MAX']:
-            dice_estrada += velocidade / 3.6
-        else:
-            dice_urbano += velocidade / 3.6
-    else:
-        return {'Distância urbana em modo combustão': dice_urbano / 1000, 'Distância estrada em modo combustão': dice_estrada / 1000,
-                'Distância urbana em modo elétrico': dev_urbano / 1000, 'Distância estrada em modo elétrico': dev_estrada / 1000}
+    dev_urbano = ((df[(df[col_velocidade] <= rules.SPEED_LIMITS['URBAN_MAX']) &
+                      (df[col_velocidade] > rules.IDLE_SPEED_THRESHOLD)][col_velocidade].sum() / (3.6 * 1000)) - dice_urbano)
+    
+    dev_estrada = (df[df[col_velocidade] > rules.SPEED_LIMITS['URBAN_MAX']][col_velocidade].sum() / (3.6 * 1000)) - dice_estrada
+
+
+    return {'Distância urbana em modo combustão': dice_urbano,
+            'Distância estrada em modo combustão': dice_estrada,
+            'Distância urbana em modo elétrico': dev_urbano,
+            'Distância estrada em modo elétrico': dev_estrada}
     
 def temperaturas(df: pd.DataFrame, col_altitudes: str) -> dict:
 
