@@ -139,3 +139,39 @@ SENSOR:
     tempo_s:
     - data
     - ' %H:%M:%S,%f'
+# --------------------------------------------------------
+# Configurações para o PEMS da Horiba - VolksWagen Brasil
+# --------------------------------------------------------
+HORIBA_VW1:
+  # Linhas que fazem parte do rótulo das colunas
+  headers: [0,1,2]
+  # O separador de colunas no arquivo CSV
+  separator: ","
+  # Mapeamento de Colunas: Chave é o nome no arquivo BRUTO (após achatamento), Valor é o nosso nome PADRÃO INTERNO
+  column_map:
+    'Unnamed: 1_level_0_[s]_Relative_time': tempo_s
+    GPSAltitude_[m]_GPS_Altitude: GPS_Altitude_m
+    GPSLatitude_[deg]_GPS_Latitude: GPS_Latitude_deg
+    GPSLongitude_[deg]_GPS_Longitude: GPS_Longitude_deg
+    GPSSpeed_[km/h]_GPS_VehicleSpeed: GPS_VehicleSpeed_kmh
+    AmbientTemp_[degC]_WS_AmbientTemp: temp_ambiente_degC
+    Tailpipe_CO_Conc_[vol%]_GA_COConc: Conc_CO_ppm  
+    Tailpipe_CO2_Conc_[vol%]_GA_CO2Conc: Conc_CO2_ppm
+    Tailpipe_NOx_Conc_[ppm]_GA_NOxConc: Conc_NOx_ppm
+    Tailpipe_THC_Conc_[ppmC]_GA_THCConc: Conc_THC_ppmC
+    Tailpipe_CH4_Conc_[ppmC]_GA_CH4Conc: Conc_CH4_ppmC
+    OBD_Ch1_[degC]_OBD_EngineCoolantTemp: EngineCoolantTemp_degC
+    OBD_Ch3_[rpm]_OBD_EngineSpeed: EngineSpeed_rpm
+    OBD_Ch4_[km/h]_OBD_VehicleSpeed: VehicleSpeed_kmh
+    ExhaustVolumeFlowRate_[g/s]_ExhaustFlow_MASS_1: ExhaustFlow_kgs
+  # Fator de conversão de unidades - indicar a operação ('multiplicar', 'dividir') e o fator ou a operação 'data' com a string no formato que está no Data Frame
+  unit_conversion:
+    Conc_CO_ppm:
+    - multiplicar
+    - 10000
+    Conc_CO2_ppm:
+    - multiplicar
+    - 10000
+    ExhaustFlow_kgs:
+    - dividir
+    - 1000
